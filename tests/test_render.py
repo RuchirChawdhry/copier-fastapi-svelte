@@ -145,6 +145,13 @@ def test_options(tmp_path, jobs, terminal, events, mcp, schema_forms, rss, ntfy)
                      "http://git.local/api/swagger", "https://docs.gitea.com/api/"):
         assert required in context["additionalContext"]
     assert "## Implementation rules" not in context["additionalContext"]
+    for required in ("template-maintained developer infrastructure", "Do not modify",
+                     "tools/dev_mcp/", "tests/test_dev_mcp.py", "frontend/scripts/dev-inspect.mjs",
+                     "unless explicitly asked to maintain Dev MCP"):
+        assert required in context["additionalContext"]
+    scoped = (tmp_path / "tools/dev_mcp/AGENTS.md").read_text()
+    assert "unless the user explicitly requests Dev MCP maintenance" in scoped
+    assert "not application code" in scoped
 
     subprocess.run(["task", "--list-all"], cwd=tmp_path, check=True)
     subprocess.run(["ruff", "check", "app", "tests", "scripts", "tools"], cwd=tmp_path, check=True)

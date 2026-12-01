@@ -19,4 +19,6 @@ Read the generated `AGENTS.md` before implementing features. Preserve `.copier-a
 
 Edit `template/`, not an already generated example. Use `task --list-all` to discover template validation commands. Read the root README and generated agent instructions in `template/AGENTS.md`. The Dev MCP is a generated-project development server; run its tasks inside a rendered project after setup.
 
+Maintain Dev MCP in this template only when the requested work explicitly concerns developer tooling. In generated applications, consume Dev MCP without modifying it; application features belong in application code.
+
 For a Gitea destination at git.local, check `git remote -v` and consult http://git.local/api/swagger (use the actual configured scheme/port) and https://docs.gitea.com/api/; do not assume GitHub API compatibility.

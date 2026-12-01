@@ -18,6 +18,14 @@ Example client entry (place it in the client's MCP configuration):
 
 The client starts the process; do not start a separate server in a terminal. First call `project_context()` and `doctor()`. If registration is unavailable, use `task doctor`, `task --list-all`, and focused Task commands directly. No application MCP option is required.
 
+## Ownership boundary
+
+Dev MCP is template-maintained developer infrastructure, not application code. Consume it through the MCP client or its Task commands. Its presence in a generated repository is for local operation, not an invitation to edit it.
+
+During application work, do not modify `tools/dev_mcp/`, `tests/test_dev_mcp.py`, `frontend/scripts/dev-inspect.mjs`, or the `mcp:dev*` tasks unless the user explicitly requests Dev MCP maintenance. Do not add application features to Dev MCP, weaken its verification, or modify it to make a failing application check pass. Fix the application or its own tests instead. If a development tool is broken or incomplete, report the limitation and use Task or direct inspection as appropriate.
+
+Application features belong in `app/` and `frontend/src/`. The optional application MCP in `app/mcp.py` is a separate application feature and may be changed when the requested application work requires it. Reusable Dev MCP improvements should be made in the Copier template repository and propagated through a deliberate template update.
+
 ## Context recovery
 
 Generated projects include `.codex/hooks.json` and `.claude/settings.json`, using SessionStart with the compact matcher. Review and trust the hooks in your client; Codex uses the Git root and Claude Code uses CLAUDE_PROJECT_DIR. The hook reads only the Essential development context section of AGENTS.md, runs offline with an installed Python via uv, and emits JSON context. It does not install dependencies, query Gitea, start MCP, or read session history. For unsupported agents, reread that section manually. The hook is intended for generated Git repositories. See [Codex hooks](https://developers.openai.com/codex/hooks) and [Claude Code hooks](https://code.claude.com/docs/en/hooks).

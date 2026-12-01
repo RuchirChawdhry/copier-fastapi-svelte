@@ -5,6 +5,7 @@
 - Copier renders a versioned project template; it is not the application runtime. Keep and commit `.copier-answers.yml`. Use `copier copy` for new projects and `copier update` for existing projects; commit local changes first. Docs: https://copier.readthedocs.io/en/stable/generating/ and https://copier.readthedocs.io/en/stable/updating/.
 - Go Task is the project command interface: `task doctor`, `task setup` (initial setup), `task --list-all` (discovery), `task dev`, `task check`, `task test`. Docs: https://taskfile.dev/docs/guide.
 - Dev MCP is always included, local stdio, and independent of the optional HTTP application MCP. After setup, connect a client from the project root using command `task`, args `["mcp:dev"]`; inspect with `task mcp:dev:inspect`. Start with `project_context()` and `doctor()`; use focused checks and tests. If no MCP client is connected, use Task directly. Read [docs/development-mcp.md](docs/development-mcp.md).
+- Dev MCP is template-maintained developer infrastructure, not application code. Do not modify `tools/dev_mcp/`, `tests/test_dev_mcp.py`, `frontend/scripts/dev-inspect.mjs`, or `mcp:dev*` tasks during application work unless explicitly asked to maintain Dev MCP. If a tool fails or is missing, use Task/direct inspection and report the limitation; do not rewrite the tool, weaken its tests, or add application features to it.
 - Check `git remote -v` before forge operations. If the target is the local Gitea instance at git.local, use Gitea's API, not GitHub's. Local Swagger: http://git.local/api/swagger (use the remote's actual scheme/port); API base: `/api/v1`. Docs: https://docs.gitea.com/ and https://docs.gitea.com/api/. If unreachable, report it; do not silently create a GitHub remote. Never log or commit credentials.
 - After compaction, reread this section and recover the current task from the conversation and working tree; use `git status --short`. The hook restores only stable guidance, not task history.
 
@@ -50,4 +51,4 @@
 
 - Target the current supported dependency versions and protocols in new template code. Do not add historical compatibility shims, migration paths or redundant legacy test cases without an explicit requirement.
 
-- Development MCP tools are project-aware; do not reintroduce generic browser inspection or duplicate agent-native tools. Keep page registry component paths up to date. Use focused verification and do not change lockfiles as a side effect of unrelated fixes.
+- Keep application page registry component paths up to date so Dev MCP can discover them. Use focused verification and do not change lockfiles as a side effect of unrelated fixes.

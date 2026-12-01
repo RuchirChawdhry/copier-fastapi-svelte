@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 import tomllib
 from itertools import combinations, product
 from pathlib import Path
@@ -121,5 +122,29 @@ def test_options(tmp_path, jobs, terminal, events, mcp, schema_forms, rss, ntfy)
         assert any(package["name"] == "example-app" for package in tomllib.loads(
             (tmp_path / "uv.lock").read_text()
         )["package"])
+
+    # Agent onboarding and compact context are present in every feature profile.
+    instructions = (tmp_path / "AGENTS.md").read_text()
+    for path in (".codex/hooks.json", ".claude/settings.json"):
+        entry = json.loads((tmp_path / path).read_text())["hooks"]["SessionStart"][0]
+        assert entry["matcher"] == "compact"
+        assert "scripts/agent_context.py" in entry["hooks"][0]["command"]
+        assert "--offline" in entry["hooks"][0]["command"]
+    assert (tmp_path / "CLAUDE.md").read_text().strip() == "@AGENTS.md"
+    output = subprocess.check_output(
+        [sys.executable, str(tmp_path / "scripts/agent_context.py")],
+        cwd=tmp_path / "frontend", text=True,
+    )
+    context = json.loads(output)["hookSpecificOutput"]
+    assert context["hookEventName"] == "SessionStart"
+    assert context["additionalContext"] == instructions.split(
+        "## Essential development context\n", 1
+    )[1].split("\n## ", 1)[0].strip()
+    assert len(context["additionalContext"]) < 2500
+    for required in ("copier.readthedocs.io", "task mcp:dev", "docs/development-mcp.md",
+                     "http://git.local/api/swagger", "https://docs.gitea.com/api/"):
+        assert required in context["additionalContext"]
+    assert "## Implementation rules" not in context["additionalContext"]
+
     subprocess.run(["task", "--list-all"], cwd=tmp_path, check=True)
     subprocess.run(["ruff", "check", "app", "tests", "scripts", "tools"], cwd=tmp_path, check=True)

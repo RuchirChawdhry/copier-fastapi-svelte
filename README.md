@@ -9,6 +9,8 @@ task setup
 task dev
 ```
 
+For non-interactive agents, see [AGENTS.md](AGENTS.md) for Copier answers, local Gitea and Dev MCP onboarding. Read the generated `AGENTS.md` after copying. Copier docs: [generate](https://copier.readthedocs.io/en/stable/generating/) and [update](https://copier.readthedocs.io/en/stable/updating/).
+
 Optional Taskiq/Redis, ttyd/xterm.js, live SSE, MCP, RSS announcements, ntfy push notifications and JSON Schema forms (SJSF) are off by default. Five themes, Ctrl+K and context menus with leading icons, persistent settings switches, browser notifications, TanStack Table, TanStack Query, PaneForge, Zod/TanStack Form and psutil diagnostics are standard.
 
 See [screenshots](screenshots/) and the generated README and AGENTS.md.

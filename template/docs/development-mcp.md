@@ -2,11 +2,33 @@
 
 Always included, local stdio, FastMCP 4.2.6, separate from the optional application MCP at /mcp/. It is a development dependency and is excluded from the application wheel. Use `uv sync --locked --no-dev` for production.
 
-After `task setup`, run `task mcp:dev:inspect` to discover tool schemas and `task mcp:dev:check` for focused tests. Configure the client to run the following command from the project root:
+Dev MCP is a local agent interface, not a service that must be started alongside the application. Its verification tools call allowlisted Go Task commands; inspection tools read project metadata and local development state directly.
 
-```sh
-uv run --locked python -m tools.dev_mcp
+After `task setup`, run `task mcp:dev:inspect` to discover tool schemas and `task mcp:dev:check` for focused tests. Configure the MCP client to launch `task mcp:dev` from the generated project root (stdio; no port). The task invokes `uv run --locked python -m tools.dev_mcp`.
+
+Example client entry (place it in the client's MCP configuration):
+
+```json
+{
+  "mcpServers": {
+    "dev": { "command": "task", "args": ["mcp:dev"] }
+  }
+}
 ```
+
+The client starts the process; do not start a separate server in a terminal. First call `project_context()` and `doctor()`. If registration is unavailable, use `task doctor`, `task --list-all`, and focused Task commands directly. No application MCP option is required.
+
+## Ownership boundary
+
+Dev MCP is template-maintained developer infrastructure, not application code. Consume it through the MCP client or its Task commands. Its presence in a generated repository is for local operation, not an invitation to edit it.
+
+During application work, do not modify `tools/dev_mcp/`, `tests/test_dev_mcp.py`, `frontend/scripts/dev-inspect.mjs`, or the `mcp:dev*` tasks unless the user explicitly requests Dev MCP maintenance. Do not add application features to Dev MCP, weaken its verification, or modify it to make a failing application check pass. Fix the application or its own tests instead. If a development tool is broken or incomplete, report the limitation and use Task or direct inspection as appropriate.
+
+Application features belong in `app/` and `frontend/src/`. The optional application MCP in `app/mcp.py` is a separate application feature and may be changed when the requested application work requires it. Reusable Dev MCP improvements should be made in the Copier template repository and propagated through a deliberate template update.
+
+## Context recovery
+
+Generated projects include `.codex/hooks.json` and `.claude/settings.json`, using SessionStart with the compact matcher. Review and trust the hooks in your client; Codex uses the Git root and Claude Code uses CLAUDE_PROJECT_DIR. The hook reads only the Essential development context section of AGENTS.md, runs offline with an installed Python via uv, and emits JSON context. It does not install dependencies, query Gitea, start MCP, or read session history. For unsupported agents, reread that section manually. The hook is intended for generated Git repositories. See [Codex hooks](https://developers.openai.com/codex/hooks) and [Claude Code hooks](https://code.claude.com/docs/en/hooks).
 
 ## Tools
 

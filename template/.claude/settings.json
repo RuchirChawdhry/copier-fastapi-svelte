@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --offline --no-project --no-python-downloads python \"${CLAUDE_PROJECT_DIR}/scripts/agent_context.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
